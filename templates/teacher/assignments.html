@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+
+{% block title %}Assignments | Teacher Portal{% endblock %}
+{% block page_title %}Assignment Management{% endblock %}
+
+{% block content %}
+<!-- Create Assignment Card -->
+<section class="card">
+    <div class="card-header">
+        <h3>Create &amp; Publish New Assignment</h3>
+    </div>
+    <div class="card-body">
+        {% if courses %}
+            <form method="POST" action="{{ url_for('teacher.create_assignment') }}" enctype="multipart/form-data" class="needs-validation">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="course_id">Course</label>
+                        <select id="course_id" name="course_id" class="form-control" required>
+                            <option value="">-- Select Assigned Course --</option>
+                            {% for c in courses %}
+                                <option value="{{ c.course_id }}" {% if selected_course_id == c.course_id %}selected{% endif %}>
+                                    {{ c.course_code }} - {{ c.course_name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="title">Assignment Title</label>
+                        <input type="text" id="title" name="title" class="form-control" placeholder="e.g. Lab 2: SQL Joins & Subqueries" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="due_date">Due Date &amp; Time</label>
+                        <input type="datetime-local" id="due_date" name="due_date" class="form-control" value="{{ default_due }}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="max_marks">Maximum Marks</label>
+                        <input type="number" id="max_marks" name="max_marks" class="form-control" step="0.5" min="1" max="1000" value="20" required>
+                    </div>
+
+                    <div class="form-group form-grid-full">
+                        <label for="description">Description</label>
+                        <textarea id="description" name="description" class="form-control" placeholder="Briefly describe the assignment objectives..." required></textarea>
+                    </div>
+
+                    <div class="form-group form-grid-full">
+                        <label for="instructions">Detailed Instructions (Optional)</label>
+                        <textarea id="instructions" name="instructions" class="form-control" placeholder="Submission format, rubric notes, or guidelines..."></textarea>
+                    </div>
+
+                    <div class="form-group form-grid-full">
+                        <label for="attachment">Attach Resource File (Optional, max 5 MB)</label>
+                        <input type="file" id="attachment" name="attachment" class="form-control">
+                        <span class="form-hint">Allowed: pdf, doc, docx, ppt, pptx, xls, xlsx, txt, csv, zip, png, jpg, py, java, c, cpp, html, css, js.</span>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Publish Assignment</button>
+                </div>
+            </form>
+        {% else %}
+            <p class="empty-state">No courses are assigned to you yet.</p>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Filter -->
+<div class="toolbar">
+    <form method="GET" action="{{ url_for('teacher.assignments') }}" class="search-form">
+        <select name="course_id" class="form-control inline-select" aria-label="Filter by course">
+            <option value="">All My Courses</option>
+            {% for c in courses %}
+                <option value="{{ c.course_id }}" {% if selected_course_id == c.course_id %}selected{% endif %}>
+                    {{ c.course_code }} - {{ c.course_name }}
+                </option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-secondary">Filter</button>
+        {% if selected_course_id %}
+            <a href="{{ url_for('teacher.assignments') }}" class="btn btn-secondary">Clear</a>
+        {% endif %}
+    </form>
+</div>
+
+<!-- Assignment List -->
+<section class="card">
+    <div class="card-header">
+        <h3>Published Assignments ({{ assignments|length }})</h3>
+    </div>
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Course</th>
+                    <th>Title &amp; Details</th>
+                    <th>Due Date</th>
+                    <th>Max Marks</th>
+                    <th>Submitted</th>
+                    <th>Graded</th>
+                    <th>Missed</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if assignments %}
+                    {% for a in assignments %}
+                        <tr>
+                            <td><span class="badge badge-sage">{{ a.course_code }}</span></td>
+                            <td>
+                                <strong>{{ a.title }}</strong>
+                                {% if a.attachment_name %}
+                                    <div class="mt-1">
+                                        <a href="{{ url_for('download_assignment_file', assignment_id=a.assignment_id) }}" class="text-link text-muted">
+                                            File: {{ a.attachment_name }}
+                                        </a>
+                                    </div>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {{ a.due_date.strftime('%Y-%m-%d %H:%M') if a.due_date else '-' }}
+                                {% if a.is_past_due %}
+                                    <div><span class="badge badge-outline mt-1">Closed</span></div>
+                                {% endif %}
+                            </td>
+                            <td>{{ a.max_marks }}</td>
+                            <td><strong>{{ a.submitted_count }}</strong> / {{ a.enrolled_count }}</td>
+                            <td>{{ a.graded_count }}</td>
+                            <td>
+                                {% if a.missed_count > 0 %}
+                                    <span class="badge badge-dark">{{ a.missed_count }}</span>
+                                {% else %}
+                                    0
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="actions-cell" style="flex-wrap:wrap;">
+                                    <a href="{{ url_for('teacher.assignment_submissions', assignment_id=a.assignment_id) }}" class="btn btn-sm btn-primary">Submissions</a>
+                                    <a href="{{ url_for('teacher.edit_assignment', assignment_id=a.assignment_id) }}" class="btn btn-sm btn-secondary">Edit</a>
+                                    <form method="POST" action="{{ url_for('teacher.delete_assignment', assignment_id=a.assignment_id) }}"
+                                          data-confirm="Delete '{{ a.title }}' and all its student submissions?">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr><td colspan="8" class="empty-state">No assignments published yet.</td></tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

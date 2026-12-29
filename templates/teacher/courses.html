@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}My Courses | Teacher Portal{% endblock %}
+{% block page_title %}My Assigned Courses &amp; Classes{% endblock %}
+
+{% block content %}
+<section class="card">
+    <div class="card-header">
+        <h3>Assigned Subjects ({{ courses|length }})</h3>
+    </div>
+    <div class="card-body">
+        {% if courses %}
+            <div class="cards-grid" style="margin-bottom:0;">
+                {% for c in courses %}
+                    <article class="course-card">
+                        <div class="course-card-head">
+                            <div>
+                                <span class="badge badge-sage">{{ c.course_code }}</span>
+                                <h4 class="mt-1">{{ c.course_name }}</h4>
+                            </div>
+                            <span class="badge badge-outline">Sec {{ c.sections }}</span>
+                        </div>
+                        <div class="course-meta">
+                            <span><strong>Department:</strong> {{ c.department_name }}</span>
+                            <span><strong>Term:</strong> {{ c.academic_term }}</span>
+                            <span><strong>Credits:</strong> {{ c.credit_hours }}</span>
+                            <span><strong>Students:</strong> {{ c.student_count }}</span>
+                            <span><strong>Assignments:</strong> {{ c.assignment_count }}</span>
+                        </div>
+                        <div class="course-card-actions">
+                            <a href="{{ url_for('teacher.course_detail', course_id=c.course_id) }}" class="btn btn-sm btn-primary">Workspace</a>
+                            <a href="{{ url_for('teacher.students', course_id=c.course_id) }}" class="btn btn-sm btn-secondary">Roster</a>
+                            <a href="{{ url_for('teacher.attendance', course_id=c.course_id) }}" class="btn btn-sm btn-secondary">Attendance</a>
+                            <a href="{{ url_for('teacher.assignments', course_id=c.course_id) }}" class="btn btn-sm btn-secondary">Assignments</a>
+                            <a href="{{ url_for('teacher.marks', course_id=c.course_id) }}" class="btn btn-sm btn-secondary">Marks</a>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="empty-state">You currently have no assigned courses. Ask the admin to assign subjects in Class Assignments.</p>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

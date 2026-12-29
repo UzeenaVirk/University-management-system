@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+
+{% block title %}Student Dashboard | University Management System{% endblock %}
+{% block page_title %}Student LMS Dashboard{% endblock %}
+
+{% block content %}
+<section class="stats-grid" aria-label="Student Summary">
+    <div class="stat-card">
+        <div class="stat-info">
+            <span>Enrolled Courses</span>
+            <h3>{{ stats.enrolled_courses }}</h3>
+        </div>
+        <div class="stat-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+            </svg>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-info">
+            <span>Attendance Rate</span>
+            <h3>{{ stats.attendance_rate }}%</h3>
+        </div>
+        <div class="stat-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="m9 12 2 2 4-4"/>
+                <circle cx="12" cy="12" r="10"/>
+            </svg>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-info">
+            <span>Pending Assignments</span>
+            <h3>{{ stats.pending_assignments }}</h3>
+        </div>
+        <div class="stat-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+            </svg>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-info">
+            <span>Overall Average</span>
+            <h3>
+                {% if stats.overall_average is not none %}
+                    {{ stats.overall_average }}%
+                {% else %}
+                    N/A
+                {% endif %}
+            </h3>
+            <span class="text-muted">Grade: <strong>{{ stats.overall_grade }}</strong></span>
+        </div>
+        <div class="stat-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 20V10"/>
+                <path d="M18 20V4"/>
+                <path d="M6 20v-4"/>
+            </svg>
+        </div>
+    </div>
+</section>
+
+<!-- Quick Links -->
+<section class="card">
+    <div class="card-header">
+        <h3>Quick Actions</h3>
+    </div>
+    <div class="card-body">
+        <div class="quick-actions">
+            <a href="{{ url_for('student.assignments') }}" class="btn btn-primary">View Assignments</a>
+            <a href="{{ url_for('student.attendance') }}" class="btn btn-secondary">My Attendance</a>
+            <a href="{{ url_for('student.marks') }}" class="btn btn-secondary">Marks &amp; Results</a>
+            <a href="{{ url_for('student.courses') }}" class="btn btn-dark">My Courses</a>
+        </div>
+    </div>
+</section>
+
+<section class="dashboard-grid">
+    <!-- Assignments -->
+    <div class="card">
+        <div class="card-header">
+            <h3>Assignments</h3>
+            <a href="{{ url_for('student.assignments') }}" class="btn btn-sm btn-secondary">View All</a>
+        </div>
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Assignment</th>
+                        <th>Course</th>
+                        <th>Due</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if upcoming_assignments %}
+                        {% for a in upcoming_assignments %}
+                            <tr>
+                                <td><strong>{{ a.title }}</strong></td>
+                                <td><span class="badge badge-sage">{{ a.course_code }}</span></td>
+                                <td>{{ a.due_date.strftime('%Y-%m-%d') if a.due_date else '-' }}</td>
+                                <td>
+                                    <span class="badge {{ 'badge-solid-sage' if a.display_status == 'Graded' else ('badge-dark' if a.display_status == 'Missed' else ('badge-late' if a.display_status == 'Late' else ('badge-sage' if a.display_status == 'Submitted' else 'badge-outline'))) }}">
+                                        {{ a.display_status }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <a href="{{ url_for('student.assignment_detail', assignment_id=a.assignment_id) }}" class="btn btn-sm btn-secondary">Open</a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr><td colspan="5" class="empty-state">No assignments posted yet.</td></tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Recent Feedback & Marks -->
+    <div class="card">
+        <div class="card-header">
+            <h3>Recent Teacher Feedback</h3>
+            <a href="{{ url_for('student.marks') }}" class="btn btn-sm btn-secondary">All Marks</a>
+        </div>
+        <div class="card-body">
+            {% if recent_feedback %}
+                {% for fb in recent_feedback %}
+                    <div class="submission-box">
+                        <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                            <strong>{{ fb.assignment_title }} ({{ fb.course_code }})</strong>
+                            <span class="badge badge-solid-sage">{{ fb.obtained_marks }} / {{ fb.max_marks }}</span>
+                        </div>
+                        <p class="mt-1">{{ fb.feedback or 'No written feedback provided.' }}</p>
+                        <div class="text-muted mt-1">&mdash; {{ fb.teacher_name or 'Instructor' }}</div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p class="empty-state">No graded assignment feedback yet.</p>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<!-- Enrolled Courses -->
+<section class="card">
+    <div class="card-header">
+        <h3>My Courses ({{ courses|length }})</h3>
+    </div>
+    <div class="card-body">
+        {% if courses %}
+            <div class="cards-grid" style="margin-bottom:0;">
+                {% for c in courses %}
+                    <article class="course-card">
+                        <div class="course-card-head">
+                            <div>
+                                <span class="badge badge-sage">{{ c.course_code }}</span>
+                                <h4 class="mt-1">{{ c.course_name }}</h4>
+                            </div>
+                            <span class="badge badge-outline">Sec {{ c.section }}</span>
+                        </div>
+                        <div class="course-meta">
+                            <span><strong>Teacher:</strong> {{ c.teachers or 'TBA' }}</span>
+                            <span><strong>Credits:</strong> {{ c.credit_hours }}</span>
+                        </div>
+                        <div>
+                            <div style="display:flex;justify-content:space-between;font-size:0.82rem;">
+                                <span>Attendance</span>
+                                <strong>{{ c.att_rate }}% ({{ c.att_present }}/{{ c.att_total }})</strong>
+                            </div>
+                            <div class="progress-track mt-1">
+                                <div class="progress-fill" style="width: {{ c.att_rate }}%;"></div>
+                            </div>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="empty-state">You are not enrolled in any courses yet.</p>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

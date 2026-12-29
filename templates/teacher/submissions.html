@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+
+{% block title %}Submissions | {{ assignment.title }}{% endblock %}
+{% block page_title %}Assignment Submissions{% endblock %}
+
+{% block content %}
+<div class="toolbar">
+    <a href="{{ url_for('teacher.assignments', course_id=assignment.course_id) }}" class="btn btn-secondary">&larr; Back to Assignments</a>
+    <a href="{{ url_for('teacher.edit_assignment', assignment_id=assignment.assignment_id) }}" class="btn btn-secondary">Edit Assignment</a>
+</div>
+
+<section class="card">
+    <div class="card-header">
+        <div>
+            <h3>{{ assignment.title }}</h3>
+            <span class="card-subtitle">{{ assignment.course_code }} - {{ assignment.course_name }}</span>
+        </div>
+        <span class="badge badge-sage">Max {{ assignment.max_marks }} Marks</span>
+    </div>
+    <div class="card-body">
+        <p class="pre-wrap mb-2">{{ assignment.description }}</p>
+        {% if assignment.instructions %}
+            <div class="submission-box">
+                <strong>Instructions:</strong>
+                <p class="pre-wrap mt-1">{{ assignment.instructions }}</p>
+            </div>
+        {% endif %}
+        <div class="detail-grid">
+            <div class="detail-item">
+                <span>Due Date</span>
+                <strong>{{ assignment.due_date.strftime('%Y-%m-%d %H:%M') if assignment.due_date else '-' }}</strong>
+            </div>
+            <div class="detail-item">
+                <span>Enrolled / Submitted</span>
+                <strong>{{ summary.submitted }} / {{ summary.enrolled }}</strong>
+            </div>
+            <div class="detail-item">
+                <span>Graded</span>
+                <strong>{{ summary.graded }}</strong>
+            </div>
+            <div class="detail-item">
+                <span>Pending / Missed</span>
+                <strong>{{ summary.pending }} Pending &middot; {{ summary.missed }} Missed</strong>
+            </div>
+        </div>
+        {% if assignment.attachment_name %}
+            <div class="mt-2">
+                <a href="{{ url_for('download_assignment_file', assignment_id=assignment.assignment_id) }}" class="btn btn-sm btn-secondary">
+                    Download Resource: {{ assignment.attachment_name }}
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</section>
+
+<section class="card">
+    <div class="card-header">
+        <h3>Student Submission Roster ({{ rows|length }})</h3>
+    </div>
+    <div class="card-body">
+        {% if rows %}
+            {% for row in rows %}
+                <div class="submission-box">
+                    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                        <div>
+                            <strong>{{ row.full_name }}</strong>
+                            <span class="text-muted">(#{{ row.student_id }} &middot; {{ row.email }} &middot; Sec {{ row.section }})</span>
+                        </div>
+                        <div style="display:flex;gap:8px;align-items:center;">
+                            {% if row.submitted_at %}
+                                <span class="text-muted">Submitted {{ row.submitted_at.strftime('%Y-%m-%d %H:%M') }}</span>
+                            {% endif %}
+                            <span class="badge {{ 'badge-solid-sage' if row.display_status == 'Graded' else ('badge-dark' if row.display_status == 'Missed' else ('badge-late' if row.display_status == 'Late' else ('badge-sage' if row.display_status == 'Submitted' else 'badge-outline'))) }}">
+                                {{ row.display_status }}
+                            </span>
+                        </div>
+                    </div>
+
+                    {% if row.submission_id %}
+                        {% if row.submission_text %}
+                            <p class="pre-wrap mt-2">{{ row.submission_text }}</p>
+                        {% endif %}
+
+                        <div class="mt-2" style="display:flex;gap:10px;flex-wrap:wrap;">
+                            {% if row.submission_url %}
+                                <a href="{{ row.submission_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-secondary">Open Link</a>
+                            {% endif %}
+                            {% if row.file_name %}
+                                <a href="{{ url_for('download_submission_file', submission_id=row.submission_id) }}" class="btn btn-sm btn-secondary">
+                                    Download: {{ row.file_name }}
+                                </a>
+                            {% endif %}
+                        </div>
+
+                        <form method="POST" action="{{ url_for('teacher.grade_submission', submission_id=row.submission_id) }}" class="mt-3">
+                            <div class="grading-row-form">
+                                <div>
+                                    <label class="form-hint" for="marks_{{ row.submission_id }}">Marks / {{ assignment.max_marks }}</label>
+                                    <input
+                                        type="number"
+                                        id="marks_{{ row.submission_id }}"
+                                        name="obtained_marks"
+                                        class="form-control"
+                                        step="0.25"
+                                        min="0"
+                                        max="{{ assignment.max_marks }}"
+                                        value="{{ row.obtained_marks if row.obtained_marks is not none else '' }}"
+                                        placeholder="0 - {{ assignment.max_marks }}"
+                                        required
+                                    >
+                                </div>
+                                <div>
+                                    <label class="form-hint" for="fb_{{ row.submission_id }}">Feedback for student</label>
+                                    <input
+                                        type="text"
+                                        id="fb_{{ row.submission_id }}"
+                                        name="feedback"
+                                        class="form-control"
+                                        value="{{ row.feedback or '' }}"
+                                        placeholder="Write constructive feedback..."
+                                    >
+                                </div>
+                                <div style="padding-top:19px;">
+                                    <button type="submit" class="btn btn-primary btn-sm">Save Grade</button>
+                                </div>
+                            </div>
+                            <label class="checkbox-row mt-1">
+                                <input type="checkbox" name="sync_to_marks" value="1" checked>
+                                <span class="text-muted">Also sync grade to Marks &amp; Results sheet</span>
+                            </label>
+                        </form>
+                    {% else %}
+                        <p class="text-muted mt-2">
+                            {% if row.display_status == 'Missed' %}
+                                Student missed the deadline and has not submitted this assignment.
+                            {% else %}
+                                Waiting for student submission.
+                            {% endif %}
+                        </p>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        {% else %}
+            <p class="empty-state">No students enrolled in this course.</p>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

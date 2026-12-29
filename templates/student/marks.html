@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}My Marks & Results | Student Portal{% endblock %}
+{% block page_title %}Marks, Grades &amp; Feedback{% endblock %}
+
+{% block content %}
+<section class="stats-grid" aria-label="Overall Result">
+    <div class="stat-card">
+        <div class="stat-info">
+            <span>Total Marks</span>
+            <h3>{{ overall.obtained }} / {{ overall.total }}</h3>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-info">
+            <span>Overall %</span>
+            <h3>{{ (overall.percentage ~ '%') if overall.percentage is not none else 'N/A' }}</h3>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-info">
+            <span>Letter Grade</span>
+            <h3>{{ overall.grade }}</h3>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-info">
+            <span>GPA (4.0 Scale)</span>
+            <h3>{{ '%.1f'|format(overall.gpa) }}</h3>
+        </div>
+    </div>
+</section>
+
+<section class="card">
+    <div class="card-header">
+        <h3>Course Result Summary</h3>
+    </div>
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Course</th>
+                    <th>Assessments</th>
+                    <th>Score</th>
+                    <th>Percentage</th>
+                    <th>Grade</th>
+                    <th>GPA</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if course_summaries %}
+                    {% for row in course_summaries %}
+                        <tr>
+                            <td><strong>{{ row.course_code }}</strong> - {{ row.course_name }}</td>
+                            <td>{{ row.count }}</td>
+                            <td>{{ row.obtained }} / {{ row.total }}</td>
+                            <td>
+                                <strong>{{ row.percentage }}%</strong>
+                                <div class="progress-track mt-1" style="max-width:140px;">
+                                    <div class="progress-fill" style="width: {{ row.percentage }}%;"></div>
+                                </div>
+                            </td>
+                            <td><span class="badge badge-solid-sage">{{ row.grade }}</span></td>
+                            <td>{{ '%.1f'|format(row.gpa) }}</td>
+                        </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr><td colspan="6" class="empty-state">No marks published yet.</td></tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="card">
+    <div class="card-header">
+        <h3>Detailed Assessment Results ({{ marks|length }})</h3>
+    </div>
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Course</th>
+                    <th>Type</th>
+                    <th>Title</th>
+                    <th>Score</th>
+                    <th>% / Grade</th>
+                    <th>Teacher Feedback</th>
+                    <th>Teacher</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if marks %}
+                    {% for m in marks %}
+                        <tr>
+                            <td><span class="badge badge-sage">{{ m.course_code }}</span></td>
+                            <td>{{ m.assessment_type }}</td>
+                            <td><strong>{{ m.assessment_title }}</strong></td>
+                            <td>{{ m.obtained_marks }} / {{ m.total_marks }}</td>
+                            <td>{{ m.percentage }}% <span class="badge badge-outline">{{ m.letter_grade }}</span></td>
+                            <td>{{ m.remarks or '-' }}</td>
+                            <td>{{ m.teacher_name }}</td>
+                            <td>{{ m.assessed_date }}</td>
+                        </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr><td colspan="8" class="empty-state">No assessment marks recorded yet.</td></tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

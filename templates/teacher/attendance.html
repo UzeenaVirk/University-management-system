@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+
+{% block title %}Attendance | Teacher Portal{% endblock %}
+{% block page_title %}Attendance Management{% endblock %}
+
+{% block content %}
+<section class="card">
+    <div class="card-header">
+        <h3>Select Course &amp; Date</h3>
+    </div>
+    <div class="card-body">
+        {% if courses %}
+            <form method="GET" action="{{ url_for('teacher.attendance') }}" class="search-form">
+                <select name="course_id" class="form-control inline-select" aria-label="Course">
+                    {% for c in courses %}
+                        <option value="{{ c.course_id }}" {% if selected_course_id == c.course_id %}selected{% endif %}>
+                            {{ c.course_code }} - {{ c.course_name }}
+                        </option>
+                    {% endfor %}
+                </select>
+                <input type="date" name="date" class="form-control" style="width:auto;" value="{{ selected_date }}" aria-label="Attendance Date">
+                <button type="submit" class="btn btn-secondary">Load Roster</button>
+            </form>
+        {% else %}
+            <p class="empty-state">No courses assigned yet. Once the admin assigns courses, you can mark attendance here.</p>
+        {% endif %}
+    </div>
+</section>
+
+{% if courses and selected_course_id %}
+<section class="card">
+    <div class="card-header">
+        <h3>Mark Daily Attendance ({{ selected_date }})</h3>
+        <div class="quick-actions">
+            <button type="button" class="btn btn-sm btn-secondary" data-mark-all="Present">All Present</button>
+            <button type="button" class="btn btn-sm btn-secondary" data-mark-all="Late">All Late</button>
+            <button type="button" class="btn btn-sm btn-outline-danger" data-mark-all="Absent">All Absent</button>
+        </div>
+    </div>
+    <div class="card-body">
+        {% if roster %}
+            <form method="POST" action="{{ url_for('teacher.bulk_mark_attendance') }}">
+                <input type="hidden" name="course_id" value="{{ selected_course_id }}">
+                <input type="hidden" name="attendance_date" value="{{ selected_date }}">
+
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>Section</th>
+                                <th>Department</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for stu in roster %}
+                                {% set current_status = stu.existing_status or 'Present' %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ stu.full_name }}</strong>
+                                        <div class="text-muted">{{ stu.email }}</div>
+                                    </td>
+                                    <td>{{ stu.section }}</td>
+                                    <td><span class="badge badge-sage">{{ stu.department_code }}</span></td>
+                                    <td>
+                                        <div class="attendance-radio-group">
+                                            {% for st in ['Present', 'Late', 'Absent'] %}
+                                                <label class="attendance-radio-pill">
+                                                    <input
+                                                        type="radio"
+                                                        name="status_{{ stu.student_id }}"
+                                                        value="{{ st }}"
+                                                        data-att-status="{{ st }}"
+                                                        {% if current_status == st %}checked{% endif %}
+                                                    >
+                                                    <span>{{ st }}</span>
+                                                </label>
+                                            {% endfor %}
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Save Attendance for {{ selected_date }}</button>
+                </div>
+            </form>
+        {% else %}
+            <p class="empty-state">No students are currently enrolled in this course.</p>
+        {% endif %}
+    </div>
+</section>
+{% endif %}
+
+<section class="card">
+    <div class="card-header">
+        <h3>Attendance Records ({{ records|length }})</h3>
+    </div>
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Course</th>
+                    <th>Student</th>
+                    <th>Status</th>
+                    <th>Update</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if records %}
+                    {% for r in records %}
+                        <tr>
+                            <td>{{ r.attendance_date }}</td>
+                            <td><span class="badge badge-sage">{{ r.course_code }}</span></td>
+                            <td><strong>{{ r.student_name }}</strong></td>
+                            <td>
+                                <span class="badge {{ 'badge-sage' if r.status == 'Present' else ('badge-late' if r.status == 'Late' else 'badge-dark') }}">
+                                    {{ r.status }}
+                                </span>
+                            </td>
+                            <td>
+                                <form method="POST" action="{{ url_for('teacher.update_attendance', attendance_id=r.attendance_id) }}" class="inline-form">
+                                    <select name="status" class="form-control inline-select" aria-label="Update status">
+                                        <option value="Present" {% if r.status == 'Present' %}selected{% endif %}>Present</option>
+                                        <option value="Late" {% if r.status == 'Late' %}selected{% endif %}>Late</option>
+                                        <option value="Absent" {% if r.status == 'Absent' %}selected{% endif %}>Absent</option>
+                                    </select>
+                                    <button type="submit" class="btn btn-sm btn-secondary">Update</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr><td colspan="5" class="empty-state">No attendance records found.</td></tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+
+{% block title %}Teacher Dashboard | University Management System{% endblock %}
+{% block page_title %}Teacher LMS Dashboard{% endblock %}
+
+{% block content %}
+<section class="stats-grid" aria-label="Teacher Summary">
+    <div class="stat-card">
+        <div class="stat-info">
+            <span>Assigned Courses</span>
+            <h3>{{ stats.assigned_courses }}</h3>
+        </div>
+        <div class="stat-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+            </svg>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-info">
+            <span>My Students</span>
+            <h3>{{ stats.total_students }}</h3>
+        </div>
+        <div class="stat-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                <circle cx="9" cy="7" r="4"/>
+            </svg>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-info">
+            <span>Assignments Posted</span>
+            <h3>{{ stats.assignments_created }}</h3>
+        </div>
+        <div class="stat-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+            </svg>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-info">
+            <span>Pending Reviews</span>
+            <h3>{{ stats.pending_reviews }}</h3>
+        </div>
+        <div class="stat-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <polyline points="12 6 12 12 16 14"/>
+            </svg>
+        </div>
+    </div>
+</section>
+
+<!-- Quick Actions -->
+<section class="card">
+    <div class="card-header">
+        <h3>Quick Academic Actions</h3>
+    </div>
+    <div class="card-body">
+        <div class="quick-actions">
+            <a href="{{ url_for('teacher.attendance') }}" class="btn btn-primary">Mark Attendance</a>
+            <a href="{{ url_for('teacher.assignments') }}" class="btn btn-secondary">Manage Assignments</a>
+            <a href="{{ url_for('teacher.marks') }}" class="btn btn-secondary">Add / Edit Marks</a>
+            <a href="{{ url_for('teacher.students') }}" class="btn btn-secondary">View My Students</a>
+            <a href="{{ url_for('teacher.courses') }}" class="btn btn-dark">My Courses</a>
+        </div>
+    </div>
+</section>
+
+<!-- Assigned Courses -->
+<section class="card">
+    <div class="card-header">
+        <h3>My Assigned Courses ({{ courses|length }})</h3>
+        <a href="{{ url_for('teacher.courses') }}" class="btn btn-sm btn-secondary">View All</a>
+    </div>
+    <div class="card-body">
+        {% if courses %}
+            <div class="cards-grid" style="margin-bottom:0;">
+                {% for c in courses %}
+                    <article class="course-card">
+                        <div class="course-card-head">
+                            <div>
+                                <span class="badge badge-sage">{{ c.course_code }}</span>
+                                <h4 class="mt-1">{{ c.course_name }}</h4>
+                            </div>
+                            <span class="badge badge-outline">Sec {{ c.sections }}</span>
+                        </div>
+                        <div class="course-meta">
+                            <span>{{ c.department_code }}</span>
+                            <span>{{ c.credit_hours }} Credit Hrs</span>
+                            <span>{{ c.student_count }} Student(s)</span>
+                            <span>{{ c.assignment_count }} Assignment(s)</span>
+                        </div>
+                        <div class="course-card-actions">
+                            <a href="{{ url_for('teacher.course_detail', course_id=c.course_id) }}" class="btn btn-sm btn-primary">Open</a>
+                            <a href="{{ url_for('teacher.attendance', course_id=c.course_id) }}" class="btn btn-sm btn-secondary">Attendance</a>
+                            <a href="{{ url_for('teacher.marks', course_id=c.course_id) }}" class="btn btn-sm btn-secondary">Marks</a>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="empty-state">No courses have been assigned to you yet. Contact the administrator.</p>
+        {% endif %}
+    </div>
+</section>
+
+<section class="dashboard-grid">
+    <!-- Recent Submissions -->
+    <div class="card">
+        <div class="card-header">
+            <h3>Recent Student Submissions</h3>
+            <a href="{{ url_for('teacher.assignments') }}" class="btn btn-sm btn-secondary">All Assignments</a>
+        </div>
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Course</th>
+                        <th>Assignment</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if recent_submissions %}
+                        {% for sub in recent_submissions %}
+                            <tr>
+                                <td><strong>{{ sub.student_name }}</strong></td>
+                                <td><span class="badge badge-sage">{{ sub.course_code }}</span></td>
+                                <td>{{ sub.assignment_title }}</td>
+                                <td>
+                                    <span class="badge {{ 'badge-solid-sage' if sub.status == 'Graded' else ('badge-late' if sub.status == 'Late' else 'badge-sage') }}">
+                                        {{ sub.status }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <a href="{{ url_for('teacher.assignment_submissions', assignment_id=sub.assignment_id) }}" class="btn btn-sm btn-secondary">
+                                        {{ 'Review' if sub.status != 'Graded' else 'View' }}
+                                    </a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr><td colspan="5" class="empty-state">No student submissions received yet.</td></tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Attendance & Deadlines -->
+    <div class="card">
+        <div class="card-header">
+            <h3>Class Attendance Snapshot</h3>
+        </div>
+        <div class="card-body">
+            <div class="attendance-metrics">
+                <div class="metric-box">
+                    <span>Present</span>
+                    <strong>{{ attendance_summary.present }}</strong>
+                </div>
+                <div class="metric-box">
+                    <span>Late</span>
+                    <strong>{{ attendance_summary.late }}</strong>
+                </div>
+                <div class="metric-box">
+                    <span>Rate</span>
+                    <strong>{{ attendance_summary.rate }}%</strong>
+                </div>
+            </div>
+
+            <h4 class="mb-2" style="font-size:0.95rem;">Upcoming / Recent Assignments</h4>
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Assignment</th>
+                            <th>Due</th>
+                            <th>Submitted</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if upcoming_assignments %}
+                            {% for a in upcoming_assignments %}
+                                <tr>
+                                    <td>
+                                        <a href="{{ url_for('teacher.assignment_submissions', assignment_id=a.assignment_id) }}" class="text-link">
+                                            {{ a.title }}
+                                        </a>
+                                        <div class="text-muted">{{ a.course_code }}</div>
+                                    </td>
+                                    <td>{{ a.due_date.strftime('%Y-%m-%d') if a.due_date else '-' }}</td>
+                                    <td>{{ a.submitted_count }} / {{ a.enrolled_count }}</td>
+                                </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr><td colspan="3" class="empty-state">No assignments created yet.</td></tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

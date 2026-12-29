@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}My Attendance | Student Portal{% endblock %}
+{% block page_title %}Attendance Records{% endblock %}
+
+{% block content %}
+<section class="stats-grid" aria-label="Attendance Totals">
+    <div class="stat-card">
+        <div class="stat-info">
+            <span>Total Classes</span>
+            <h3>{{ overall.total }}</h3>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-info">
+            <span>Present</span>
+            <h3>{{ overall.present }}</h3>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-info">
+            <span>Late / Absent</span>
+            <h3>{{ overall.late }} / {{ overall.absent }}</h3>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-info">
+            <span>Attendance Rate</span>
+            <h3>{{ overall.rate }}%</h3>
+        </div>
+    </div>
+</section>
+
+<section class="card">
+    <div class="card-header">
+        <h3>Course-Wise Attendance</h3>
+    </div>
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Course</th>
+                    <th>Total</th>
+                    <th>Present</th>
+                    <th>Late</th>
+                    <th>Absent</th>
+                    <th>Percentage</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if per_course %}
+                    {% for row in per_course %}
+                        <tr>
+                            <td><strong>{{ row.course_code }}</strong> - {{ row.course_name }}</td>
+                            <td>{{ row.total }}</td>
+                            <td>{{ row.present }}</td>
+                            <td>{{ row.late }}</td>
+                            <td>{{ row.absent }}</td>
+                            <td>
+                                <strong>{{ row.rate }}%</strong>
+                                <div class="progress-track mt-1" style="max-width:140px;">
+                                    <div class="progress-fill" style="width: {{ row.rate }}%;"></div>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr><td colspan="6" class="empty-state">No enrolled courses yet.</td></tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="card">
+    <div class="card-header">
+        <h3>Detailed Attendance Log ({{ records|length }})</h3>
+    </div>
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Course</th>
+                    <th>Status</th>
+                    <th>Marked By</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if records %}
+                    {% for r in records %}
+                        <tr>
+                            <td>{{ r.attendance_date }}</td>
+                            <td><strong>{{ r.course_code }}</strong> - {{ r.course_name }}</td>
+                            <td>
+                                <span class="badge {{ 'badge-sage' if r.status == 'Present' else ('badge-late' if r.status == 'Late' else 'badge-dark') }}">
+                                    {{ r.status }}
+                                </span>
+                            </td>
+                            <td>{{ r.teacher_name or 'Admin' }}</td>
+                        </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr><td colspan="4" class="empty-state">No attendance records logged yet.</td></tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

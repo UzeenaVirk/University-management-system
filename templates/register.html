@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Registration | University Management System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="login-body">
+    <main class="login-card login-card-wide">
+        <div class="login-header">
+            <div class="login-logo" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+                    <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+                </svg>
+            </div>
+            <h1>Student Registration</h1>
+            <p>Create your account to access courses, attendance, assignments &amp; marks</p>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-container">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ 'error' if category == 'error' else 'success' }}" role="alert">
+                            <span>{{ message }}</span>
+                            <button type="button" class="alert-close" aria-label="Close alert">&times;</button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <form method="POST" action="{{ url_for('register') }}" class="login-form needs-validation">
+            <div class="form-grid">
+                <div class="form-group form-grid-full">
+                    <label for="full_name">Full Name</label>
+                    <input type="text" id="full_name" name="full_name" class="form-control"
+                           value="{{ form_data.full_name }}" placeholder="e.g. Ayesha Noor" required autofocus>
+                </div>
+
+                <div class="form-group form-grid-full">
+                    <label for="email">University Email</label>
+                    <input type="email" id="email" name="email" class="form-control"
+                           value="{{ form_data.email }}" placeholder="e.g. ayesha.noor@university.edu" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">Phone Number</label>
+                    <input type="text" id="phone" name="phone" class="form-control"
+                           value="{{ form_data.phone }}" placeholder="0300-1234567" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="semester">Semester (1-12)</label>
+                    <input type="number" id="semester" name="semester" class="form-control"
+                           min="1" max="12" value="{{ form_data.semester }}" required>
+                </div>
+
+                <div class="form-group form-grid-full">
+                    <label for="department_id">Department</label>
+                    <select id="department_id" name="department_id" class="form-control" required>
+                        <option value="">-- Select Department --</option>
+                        {% for dept in departments %}
+                            <option value="{{ dept.department_id }}"
+                                {% if dept.department_id|string == form_data.department_id|string %}selected{% endif %}>
+                                {{ dept.department_name }} ({{ dept.department_code }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" class="form-control"
+                           minlength="6" placeholder="Min. 6 characters" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="confirm_password">Confirm Password</label>
+                    <input type="password" id="confirm_password" name="confirm_password" class="form-control"
+                           minlength="6" placeholder="Repeat password" required>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary login-btn">Create Student Account</button>
+        </form>
+
+        <div class="login-footer-link">
+            Already have an account? <a href="{{ url_for('login', role='student') }}">Sign in here</a>
+        </div>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

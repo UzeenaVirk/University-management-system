@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+
+{% block title %}{{ course.course_code }} Workspace | Teacher Portal{% endblock %}
+{% block page_title %}{{ course.course_code }} - {{ course.course_name }}{% endblock %}
+
+{% block content %}
+<div class="toolbar">
+    <a href="{{ url_for('teacher.courses') }}" class="btn btn-secondary">&larr; Back to My Courses</a>
+    <div class="quick-actions">
+        <a href="{{ url_for('teacher.attendance', course_id=course.course_id) }}" class="btn btn-primary">Mark Attendance</a>
+        <a href="{{ url_for('teacher.assignments', course_id=course.course_id) }}" class="btn btn-secondary">Manage Assignments</a>
+        <a href="{{ url_for('teacher.marks', course_id=course.course_id) }}" class="btn btn-dark">Manage Marks</a>
+    </div>
+</div>
+
+<section class="card">
+    <div class="card-header">
+        <h3>Course Details</h3>
+    </div>
+    <div class="card-body">
+        <div class="detail-grid">
+            <div class="detail-item">
+                <span>Course Code</span>
+                <strong>{{ course.course_code }}</strong>
+            </div>
+            <div class="detail-item">
+                <span>Department</span>
+                <strong>{{ course.department_name }} ({{ course.department_code }})</strong>
+            </div>
+            <div class="detail-item">
+                <span>Section(s) / Term</span>
+                <strong>{{ course.sections }} &middot; {{ course.academic_term }}</strong>
+            </div>
+            <div class="detail-item">
+                <span>Credits / Enrolled</span>
+                <strong>{{ course.credit_hours }} hrs &middot; {{ students|length }} students</strong>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="card">
+    <div class="card-header">
+        <h3>Enrolled Students ({{ students|length }})</h3>
+    </div>
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Student</th>
+                    <th>Email</th>
+                    <th>Section</th>
+                    <th>Semester</th>
+                    <th>Attendance</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if students %}
+                    {% for stu in students %}
+                        <tr>
+                            <td>#{{ stu.student_id }}</td>
+                            <td><strong>{{ stu.full_name }}</strong></td>
+                            <td>{{ stu.email }}</td>
+                            <td>{{ stu.section }}</td>
+                            <td>Sem {{ stu.semester }}</td>
+                            <td>
+                                <strong>{{ stu.att_rate }}%</strong>
+                                <span class="text-muted">({{ stu.att_present }}/{{ stu.att_total }})</span>
+                            </td>
+                            <td>
+                                <a href="{{ url_for('teacher.student_detail', student_id=stu.student_id) }}" class="btn btn-sm btn-secondary">Details</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr><td colspan="7" class="empty-state">No students enrolled in this course yet.</td></tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="dashboard-grid">
+    <div class="card">
+        <div class="card-header">
+            <h3>Course Assignments ({{ assignments|length }})</h3>
+            <a href="{{ url_for('teacher.assignments', course_id=course.course_id) }}" class="btn btn-sm btn-secondary">Manage</a>
+        </div>
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Due Date</th>
+                        <th>Max</th>
+                        <th>Submitted</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if assignments %}
+                        {% for a in assignments %}
+                            <tr>
+                                <td>
+                                    <a href="{{ url_for('teacher.assignment_submissions', assignment_id=a.assignment_id) }}" class="text-link">
+                                        {{ a.title }}
+                                    </a>
+                                </td>
+                                <td>{{ a.due_date.strftime('%Y-%m-%d %H:%M') if a.due_date else '-' }}</td>
+                                <td>{{ a.max_marks }}</td>
+                                <td>{{ a.submitted_count }} / {{ students|length }}</td>
+                            </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr><td colspan="4" class="empty-state">No assignments posted for this course.</td></tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h3>Recent Attendance</h3>
+        </div>
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Student</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if recent_attendance %}
+                        {% for r in recent_attendance %}
+                            <tr>
+                                <td>{{ r.attendance_date }}</td>
+                                <td>{{ r.student_name }}</td>
+                                <td>
+                                    <span class="badge {{ 'badge-sage' if r.status == 'Present' else ('badge-late' if r.status == 'Late' else 'badge-dark') }}">
+                                        {{ r.status }}
+                                    </span>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr><td colspan="3" class="empty-state">No attendance records yet.</td></tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+{% endblock %}

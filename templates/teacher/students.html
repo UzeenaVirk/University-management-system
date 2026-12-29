@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}My Students | Teacher Portal{% endblock %}
+{% block page_title %}Enrolled Students (My Courses){% endblock %}
+
+{% block content %}
+<div class="toolbar">
+    <form method="GET" action="{{ url_for('teacher.students') }}" class="search-form">
+        <select name="course_id" class="form-control inline-select" aria-label="Filter by course">
+            <option value="">All Assigned Courses</option>
+            {% for c in courses %}
+                <option value="{{ c.course_id }}" {% if selected_course_id == c.course_id %}selected{% endif %}>
+                    {{ c.course_code }} - {{ c.course_name }}
+                </option>
+            {% endfor %}
+        </select>
+        <input type="text" name="q" class="form-control" value="{{ search_query }}" placeholder="Search student name, email, or ID..." aria-label="Search students">
+        <button type="submit" class="btn btn-secondary">Filter</button>
+        {% if search_query or selected_course_id %}
+            <a href="{{ url_for('teacher.students') }}" class="btn btn-secondary">Clear</a>
+        {% endif %}
+    </form>
+</div>
+
+<section class="card">
+    <div class="card-header">
+        <h3>Students Roster ({{ students|length }})</h3>
+    </div>
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Full Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Department</th>
+                    <th>Semester</th>
+                    <th>Courses With You</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if students %}
+                    {% for stu in students %}
+                        <tr>
+                            <td><strong>#{{ stu.student_id }}</strong></td>
+                            <td>{{ stu.full_name }}</td>
+                            <td>{{ stu.email }}</td>
+                            <td>{{ stu.phone }}</td>
+                            <td><span class="badge badge-sage">{{ stu.department_code }}</span></td>
+                            <td>Sem {{ stu.semester }}</td>
+                            <td>{{ stu.enrolled_courses }}</td>
+                            <td>
+                                <a href="{{ url_for('teacher.student_detail', student_id=stu.student_id) }}" class="btn btn-sm btn-primary">View Details</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr><td colspan="8" class="empty-state">No enrolled students matched your filters.</td></tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

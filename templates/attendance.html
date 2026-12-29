@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block title %}Attendance | University Management System{% endblock %}
+{% block page_title %}Attendance Management{% endblock %}
+
+{% block content %}
+<!-- Mark Attendance Form -->
+<section class="card">
+    <div class="card-header">
+        <h3>Mark Student Attendance</h3>
+    </div>
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('mark_attendance') }}" class="needs-validation">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="student_id">Select Student</label>
+                    <select id="student_id" name="student_id" class="form-control" required>
+                        <option value="">-- Select Student --</option>
+                        {% for student in students %}
+                            <option value="{{ student.student_id }}">
+                                #{{ student.student_id }} - {{ student.full_name }} ({{ student.department_code }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="course_id">Select Course</label>
+                    <select id="course_id" name="course_id" class="form-control" required>
+                        <option value="">-- Select Course --</option>
+                        {% for course in courses %}
+                            <option value="{{ course.course_id }}">
+                                {{ course.course_code }} - {{ course.course_name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="attendance_date">Attendance Date</label>
+                    <input
+                        type="date"
+                        id="attendance_date"
+                        name="attendance_date"
+                        class="form-control"
+                        value="{{ today_date }}"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="status">Attendance Status</label>
+                    <select id="status" name="status" class="form-control" required>
+                        <option value="Present">Present</option>
+                        <option value="Late">Late</option>
+                        <option value="Absent">Absent</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Save Attendance</button>
+            </div>
+        </form>
+    </div>
+</section>
+
+<!-- Attendance History Table -->
+<section class="card">
+    <div class="card-header">
+        <h3>Attendance History ({{ records|length }})</h3>
+    </div>
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Student</th>
+                    <th>Course</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                    <th>Marked By</th>
+                    <th>Update</th>
+                    <th>Delete</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if records %}
+                    {% for record in records %}
+                        <tr>
+                            <td><strong>#{{ record.attendance_id }}</strong></td>
+                            <td>#{{ record.student_id }} - {{ record.student_name }}</td>
+                            <td>{{ record.course_code }} - {{ record.course_name }}</td>
+                            <td>{{ record.attendance_date }}</td>
+                            <td>
+                                <span class="badge {{ 'badge-sage' if record.status == 'Present' else ('badge-late' if record.status == 'Late' else 'badge-dark') }}">
+                                    {{ record.status }}
+                                </span>
+                            </td>
+                            <td>{{ record.teacher_name or 'Admin' }}</td>
+                            <td>
+                                <form method="POST" action="{{ url_for('update_attendance', attendance_id=record.attendance_id) }}" class="inline-form">
+                                    <select name="status" class="form-control inline-select" aria-label="Status">
+                                        <option value="Present" {% if record.status == 'Present' %}selected{% endif %}>Present</option>
+                                        <option value="Late" {% if record.status == 'Late' %}selected{% endif %}>Late</option>
+                                        <option value="Absent" {% if record.status == 'Absent' %}selected{% endif %}>Absent</option>
+                                    </select>
+                                    <button type="submit" class="btn btn-sm btn-secondary">Save</button>
+                                </form>
+                            </td>
+                            <td>
+                                <form
+                                    method="POST"
+                                    action="{{ url_for('delete_attendance', attendance_id=record.attendance_id) }}"
+                                    data-confirm="Are you sure you want to delete this attendance record?"
+                                >
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="8" class="empty-state">No attendance records recorded yet.</td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

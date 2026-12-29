@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile | Teacher Portal{% endblock %}
+{% block page_title %}Teacher Profile &amp; Security{% endblock %}
+
+{% block content %}
+<section class="card">
+    <div class="card-header">
+        <h3>Faculty Details</h3>
+        {% if teacher %}
+            <span class="badge badge-sage">ID #{{ teacher.teacher_id }}</span>
+        {% endif %}
+    </div>
+    <div class="card-body">
+        {% if teacher %}
+            <div class="detail-grid">
+                <div class="detail-item">
+                    <span>Full Name</span>
+                    <strong>{{ teacher.full_name }}</strong>
+                </div>
+                <div class="detail-item">
+                    <span>Email</span>
+                    <strong>{{ teacher.email }}</strong>
+                </div>
+                <div class="detail-item">
+                    <span>Phone</span>
+                    <strong>{{ teacher.phone }}</strong>
+                </div>
+                <div class="detail-item">
+                    <span>Department</span>
+                    <strong>{{ teacher.department_name }} ({{ teacher.department_code }})</strong>
+                </div>
+                <div class="detail-item form-grid-full">
+                    <span>Specialization</span>
+                    <strong>{{ teacher.specialization }}</strong>
+                </div>
+            </div>
+        {% else %}
+            <p class="empty-state">Profile details unavailable.</p>
+        {% endif %}
+    </div>
+</section>
+
+<section class="card">
+    <div class="card-header">
+        <h3>Change Password</h3>
+    </div>
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('teacher.profile') }}" class="needs-validation" style="max-width:480px;">
+            <div class="form-group mb-2">
+                <label for="current_password">Current Password</label>
+                <input type="password" id="current_password" name="current_password" class="form-control" required>
+            </div>
+            <div class="form-group mb-2">
+                <label for="new_password">New Password</label>
+                <input type="password" id="new_password" name="new_password" class="form-control" minlength="6" required>
+            </div>
+            <div class="form-group mb-2">
+                <label for="confirm_password">Confirm New Password</label>
+                <input type="password" id="confirm_password" name="confirm_password" class="form-control" minlength="6" required>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Update Password</button>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

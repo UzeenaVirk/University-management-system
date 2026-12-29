@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+
+{% block title %}Class Assignments | University Management System{% endblock %}
+{% block page_title %}Teacher &amp; Student Class Assignments{% endblock %}
+
+{% block content %}
+<section class="dashboard-grid">
+    <!-- Assign Subject/Class to Teacher -->
+    <div class="card">
+        <div class="card-header">
+            <h3>Assign Course to Teacher</h3>
+        </div>
+        <div class="card-body">
+            <form method="POST" action="{{ url_for('assign_teacher_course') }}" class="needs-validation">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="teacher_id">Teacher</label>
+                        <select id="teacher_id" name="teacher_id" class="form-control" required>
+                            <option value="">-- Select Teacher --</option>
+                            {% for t in teachers %}
+                                <option value="{{ t.teacher_id }}">{{ t.full_name }} ({{ t.department_code }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="tc_course_id">Course / Subject</label>
+                        <select id="tc_course_id" name="course_id" class="form-control" required>
+                            <option value="">-- Select Course --</option>
+                            {% for c in courses %}
+                                <option value="{{ c.course_id }}">{{ c.course_code }} - {{ c.course_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="tc_section">Section / Class</label>
+                        <input type="text" id="tc_section" name="section" class="form-control" value="A" placeholder="e.g. A, B" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="academic_term">Academic Term</label>
+                        <input type="text" id="academic_term" name="academic_term" class="form-control" value="Fall 2026" placeholder="e.g. Fall 2026" required>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Assign to Teacher</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Enroll Student or Department -->
+    <div class="card">
+        <div class="card-header">
+            <h3>Enroll Students in Course</h3>
+        </div>
+        <div class="card-body">
+            <form method="POST" action="{{ url_for('add_enrollment') }}" class="needs-validation mb-3">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="student_id">Student</label>
+                        <select id="student_id" name="student_id" class="form-control" required>
+                            <option value="">-- Select Student --</option>
+                            {% for s in students %}
+                                <option value="{{ s.student_id }}">{{ s.full_name }} ({{ s.department_code }} Sem {{ s.semester }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="enr_course_id">Course</label>
+                        <select id="enr_course_id" name="course_id" class="form-control" required>
+                            <option value="">-- Select Course --</option>
+                            {% for c in courses %}
+                                <option value="{{ c.course_id }}">{{ c.course_code }} - {{ c.course_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <input type="text" name="section" class="form-control inline-select" value="A" placeholder="Section" aria-label="Section">
+                    <button type="submit" class="btn btn-primary">Enroll Student</button>
+                </div>
+            </form>
+
+            <hr style="border:none;border-top:1px solid var(--border-soft);margin:14px 0;">
+
+            <form method="POST" action="{{ url_for('bulk_enroll_department') }}" class="needs-validation">
+                <p class="text-muted mb-2"><strong>Bulk Enroll Entire Department:</strong></p>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <select name="department_id" class="form-control" required aria-label="Department">
+                            <option value="">-- Department --</option>
+                            {% for d in departments %}
+                                <option value="{{ d.department_id }}">{{ d.department_name }} ({{ d.department_code }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <select name="course_id" class="form-control" required aria-label="Course">
+                            <option value="">-- Course --</option>
+                            {% for c in courses %}
+                                <option value="{{ c.course_id }}">{{ c.course_code }} - {{ c.course_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <input type="text" name="section" class="form-control inline-select" value="A" placeholder="Section" aria-label="Bulk section">
+                    <button type="submit" class="btn btn-secondary">Bulk Enroll</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+<!-- Assigned Teacher-Course Mappings -->
+<section class="card">
+    <div class="card-header">
+        <h3>Assigned Teachers &amp; Classes ({{ teacher_mappings|length }})</h3>
+    </div>
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Course</th>
+                    <th>Department</th>
+                    <th>Section</th>
+                    <th>Term</th>
+                    <th>Assigned Teacher</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if teacher_mappings %}
+                    {% for m in teacher_mappings %}
+                        <tr>
+                            <td><strong>{{ m.course_code }}</strong> - {{ m.course_name }}</td>
+                            <td><span class="badge badge-sage">{{ m.department_code }}</span></td>
+                            <td>Section {{ m.section }}</td>
+                            <td>{{ m.academic_term }}</td>
+                            <td>{{ m.teacher_name }}</td>
+                            <td>
+                                <form method="POST" action="{{ url_for('delete_teacher_course', mapping_id=m.assignment_map_id) }}"
+                                      data-confirm="Remove {{ m.teacher_name }} from {{ m.course_code }} (Section {{ m.section }})?">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr><td colspan="6" class="empty-state">No teachers assigned to courses yet.</td></tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<!-- Student Enrollments -->
+<section class="card">
+    <div class="card-header">
+        <h3>Student Course Enrollments ({{ student_enrollments|length }})</h3>
+    </div>
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Course</th>
+                    <th>Student</th>
+                    <th>Department</th>
+                    <th>Semester</th>
+                    <th>Section</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if student_enrollments %}
+                    {% for e in student_enrollments %}
+                        <tr>
+                            <td><strong>{{ e.course_code }}</strong> - {{ e.course_name }}</td>
+                            <td>{{ e.student_name }}</td>
+                            <td><span class="badge badge-sage">{{ e.department_code }}</span></td>
+                            <td>Sem {{ e.semester }}</td>
+                            <td>Section {{ e.section }}</td>
+                            <td>
+                                <form method="POST" action="{{ url_for('delete_enrollment', enrollment_id=e.enrollment_id) }}"
+                                      data-confirm="Unenroll {{ e.student_name }} from {{ e.course_code }}?">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr><td colspan="6" class="empty-state">No student enrollments recorded yet.</td></tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

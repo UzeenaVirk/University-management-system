@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block title %}Assignments Log | University Management System{% endblock %}
+{% block page_title %}Overall Assignments &amp; Submissions{% endblock %}
+
+{% block content %}
+<section class="card">
+    <div class="card-header">
+        <h3>All Published Assignments ({{ assignments|length }})</h3>
+    </div>
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Course</th>
+                    <th>Title</th>
+                    <th>Teacher</th>
+                    <th>Due Date</th>
+                    <th>Max Marks</th>
+                    <th>Submitted / Enrolled</th>
+                    <th>Graded</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if assignments %}
+                    {% for a in assignments %}
+                        <tr>
+                            <td><span class="badge badge-sage">{{ a.course_code }}</span></td>
+                            <td>
+                                <strong>{{ a.title }}</strong>
+                                {% if a.attachment_name %}
+                                    <div class="mt-1">
+                                        <a href="{{ url_for('download_assignment_file', assignment_id=a.assignment_id) }}" class="text-link text-muted">
+                                            Attachment: {{ a.attachment_name }}
+                                        </a>
+                                    </div>
+                                {% endif %}
+                            </td>
+                            <td>{{ a.teacher_name }}</td>
+                            <td>{{ a.due_date.strftime('%Y-%m-%d %H:%M') if a.due_date else '-' }}</td>
+                            <td>{{ a.max_marks }}</td>
+                            <td>{{ a.submitted_count }} / {{ a.enrolled_count }}</td>
+                            <td><span class="badge badge-outline">{{ a.graded_count }}</span></td>
+                        </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr><td colspan="7" class="empty-state">No assignments published yet.</td></tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="card">
+    <div class="card-header">
+        <h3>Recent Student Submissions ({{ submissions|length }})</h3>
+    </div>
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Assignment</th>
+                    <th>Course</th>
+                    <th>Student</th>
+                    <th>Teacher</th>
+                    <th>Status</th>
+                    <th>Marks</th>
+                    <th>Feedback</th>
+                    <th>File</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if submissions %}
+                    {% for s in submissions %}
+                        <tr>
+                            <td><strong>{{ s.assignment_title }}</strong></td>
+                            <td>{{ s.course_code }}</td>
+                            <td>{{ s.student_name }}</td>
+                            <td>{{ s.teacher_name }}</td>
+                            <td>
+                                <span class="badge {{ 'badge-solid-sage' if s.status == 'Graded' else ('badge-late' if s.status == 'Late' else 'badge-sage') }}">
+                                    {{ s.status }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if s.obtained_marks is not none %}
+                                    {{ s.obtained_marks }} / {{ s.max_marks }}
+                                {% else %}
+                                    <span class="text-muted">Pending</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ s.feedback or '-' }}</td>
+                            <td>
+                                {% if s.file_name %}
+                                    <a href="{{ url_for('download_submission_file', submission_id=s.submission_id) }}" class="btn btn-sm btn-secondary">Download</a>
+                                {% else %}
+                                    <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr><td colspan="8" class="empty-state">No student submissions yet.</td></tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

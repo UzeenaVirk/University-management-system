@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+
+{% block title %}{{ assignment.title }} | Student Portal{% endblock %}
+{% block page_title %}Assignment Details{% endblock %}
+
+{% block content %}
+<div class="toolbar">
+    <a href="{{ url_for('student.assignments') }}" class="btn btn-secondary">&larr; Back to Assignments</a>
+    <span class="badge {{ 'badge-solid-sage' if assignment.display_status == 'Graded' else ('badge-dark' if assignment.display_status == 'Missed' else ('badge-late' if assignment.display_status == 'Late' else ('badge-sage' if assignment.display_status == 'Submitted' else 'badge-outline'))) }}">
+        Status: {{ assignment.display_status }}
+    </span>
+</div>
+
+<section class="card">
+    <div class="card-header">
+        <div>
+            <h3>{{ assignment.title }}</h3>
+            <span class="card-subtitle">{{ assignment.course_code }} - {{ assignment.course_name }} &middot; {{ assignment.teacher_name }}</span>
+        </div>
+        <span class="badge badge-sage">Max {{ assignment.max_marks }} Marks</span>
+    </div>
+    <div class="card-body">
+        <div class="detail-grid mb-3">
+            <div class="detail-item">
+                <span>Due Date</span>
+                <strong>{{ assignment.due_date.strftime('%Y-%m-%d %H:%M') if assignment.due_date else '-' }}</strong>
+            </div>
+            <div class="detail-item">
+                <span>Submission Status</span>
+                <strong>{{ assignment.display_status }}</strong>
+            </div>
+            <div class="detail-item">
+                <span>Obtained Marks</span>
+                <strong>
+                    {% if submission and submission.obtained_marks is not none %}
+                        {{ submission.obtained_marks }} / {{ assignment.max_marks }}
+                    {% else %}
+                        Not graded yet
+                    {% endif %}
+                </strong>
+            </div>
+            <div class="detail-item">
+                <span>Deadline Status</span>
+                <strong>{{ 'Past Due' if assignment.is_past_due else 'Open' }}</strong>
+            </div>
+        </div>
+
+        <h4 style="font-size:0.95rem;">Description</h4>
+        <p class="pre-wrap mt-1 mb-2">{{ assignment.description }}</p>
+
+        {% if assignment.instructions %}
+            <div class="submission-box">
+                <strong>Instructions</strong>
+                <p class="pre-wrap mt-1">{{ assignment.instructions }}</p>
+            </div>
+        {% endif %}
+
+        {% if assignment.attachment_name %}
+            <a href="{{ url_for('download_assignment_file', assignment_id=assignment.assignment_id) }}" class="btn btn-sm btn-secondary">
+                Download Assignment Resource: {{ assignment.attachment_name }}
+            </a>
+        {% endif %}
+    </div>
+</section>
+
+{% if submission and submission.status == 'Graded' %}
+<section class="card">
+    <div class="card-header">
+        <h3>Graded Feedback</h3>
+        <span class="badge badge-solid-sage">{{ submission.obtained_marks }} / {{ assignment.max_marks }}</span>
+    </div>
+    <div class="card-body">
+        <p class="pre-wrap"><strong>Teacher Feedback:</strong> {{ submission.feedback or 'No comments provided.' }}</p>
+        <p class="text-muted mt-1">
+            Graded by {{ submission.graded_by_name or assignment.teacher_name }}
+            {% if submission.graded_at %} on {{ submission.graded_at.strftime('%Y-%m-%d %H:%M') }}{% endif %}
+        </p>
+
+        <div class="submission-box mt-3">
+            <strong>Your Submitted Work</strong>
+            {% if submission.submission_text %}
+                <p class="pre-wrap mt-1">{{ submission.submission_text }}</p>
+            {% endif %}
+            <div class="mt-2" style="display:flex;gap:10px;flex-wrap:wrap;">
+                {% if submission.submission_url %}
+                    <a href="{{ submission.submission_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-secondary">Open Submitted Link</a>
+                {% endif %}
+                {% if submission.file_name %}
+                    <a href="{{ url_for('download_submission_file', submission_id=submission.submission_id) }}" class="btn btn-sm btn-secondary">
+                        Download File: {{ submission.file_name }}
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% else %}
+<section class="card">
+    <div class="card-header">
+        <h3>{{ 'Update Your Submission' if submission else 'Submit Assignment' }}</h3>
+        {% if assignment.is_past_due %}
+            <span class="badge badge-late">Past Due &mdash; Submission will be marked Late</span>
+        {% endif %}
+    </div>
+    <div class="card-body">
+        {% if submission %}
+            <div class="submission-box mb-3">
+                <strong>Current Submission</strong>
+                <span class="text-muted"> (submitted {{ submission.submitted_at.strftime('%Y-%m-%d %H:%M') if submission.submitted_at else '' }})</span>
+                {% if submission.file_name %}
+                    <div class="mt-1">
+                        <a href="{{ url_for('download_submission_file', submission_id=submission.submission_id) }}" class="text-link">
+                            Attached file: {{ submission.file_name }}
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        {% endif %}
+
+        <form method="POST" action="{{ url_for('student.submit_assignment', assignment_id=assignment.assignment_id) }}" enctype="multipart/form-data">
+            <div class="form-group mb-2">
+                <label for="submission_text">Written Answer / Notes</label>
+                <textarea id="submission_text" name="submission_text" class="form-control" rows="5"
+                          placeholder="Write your answer or summary here...">{{ submission.submission_text if submission and submission.submission_text else '' }}</textarea>
+            </div>
+
+            <div class="form-group mb-2">
+                <label for="submission_url">Project / GitHub / Drive URL (Optional)</label>
+                <input type="url" id="submission_url" name="submission_url" class="form-control"
+                       value="{{ submission.submission_url if submission and submission.submission_url else '' }}"
+                       placeholder="https://github.com/your-project">
+            </div>
+
+            <div class="form-group mb-2">
+                <label for="submission_file">Upload File (Optional, max 5 MB)</label>
+                <input type="file" id="submission_file" name="submission_file" class="form-control">
+                <span class="form-hint">Allowed: pdf, doc, docx, ppt, pptx, xls, xlsx, txt, csv, zip, png, jpg, py, java, c, cpp, html, css, js.</span>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">
+                    {{ 'Update Submission' if submission else 'Submit Assignment' }}
+                </button>
+            </div>
+        </form>
+    </div>
+</section>
+{% endif %}
+{% endblock %}

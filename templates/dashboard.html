@@ -1,0 +1,238 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | University Management System{% endblock %}
+{% block page_title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<!-- Core Summary Cards -->
+<section class="stats-grid" aria-label="Summary Statistics">
+    <div class="stat-card">
+        <div class="stat-info">
+            <span>Total Students</span>
+            <h3>{{ stats.total_students }}</h3>
+        </div>
+        <div class="stat-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                <circle cx="9" cy="7" r="4"/>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+            </svg>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-info">
+            <span>Total Teachers</span>
+            <h3>{{ stats.total_teachers }}</h3>
+        </div>
+        <div class="stat-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                <circle cx="12" cy="7" r="4"/>
+            </svg>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-info">
+            <span>Departments</span>
+            <h3>{{ stats.total_departments }}</h3>
+        </div>
+        <div class="stat-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 21h18"/>
+                <path d="M5 21V7l8-4v18"/>
+                <path d="M19 21V11l-6-4"/>
+            </svg>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-info">
+            <span>Total Courses</span>
+            <h3>{{ stats.total_courses }}</h3>
+        </div>
+        <div class="stat-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+            </svg>
+        </div>
+    </div>
+</section>
+
+<!-- LMS Activity Cards -->
+<section class="stats-grid" aria-label="LMS Activity Statistics">
+    <div class="stat-card">
+        <div class="stat-info">
+            <span>Class Assignments</span>
+            <h3>{{ stats.total_mappings }}</h3>
+        </div>
+        <div class="stat-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="18" cy="5" r="3"/>
+                <circle cx="6" cy="12" r="3"/>
+                <circle cx="18" cy="19" r="3"/>
+                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
+                <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+            </svg>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-info">
+            <span>Assignments Posted</span>
+            <h3>{{ stats.total_assignments }}</h3>
+        </div>
+        <div class="stat-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+            </svg>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-info">
+            <span>Submissions</span>
+            <h3>{{ stats.total_submissions }}</h3>
+        </div>
+        <div class="stat-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="9 11 12 14 22 4"/>
+                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+            </svg>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-info">
+            <span>Marks Recorded</span>
+            <h3>{{ stats.total_marks }}</h3>
+        </div>
+        <div class="stat-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 20V10"/>
+                <path d="M18 20V4"/>
+                <path d="M6 20v-4"/>
+            </svg>
+        </div>
+    </div>
+</section>
+
+<!-- Quick Navigation -->
+<section class="card">
+    <div class="card-header">
+        <h3>Quick Navigation</h3>
+    </div>
+    <div class="card-body">
+        <div class="quick-actions">
+            <a href="{{ url_for('add_student') }}" class="btn btn-primary">+ Add Student</a>
+            <a href="{{ url_for('teachers') }}" class="btn btn-secondary">Manage Teachers</a>
+            <a href="{{ url_for('admin_assignments_map') }}" class="btn btn-secondary">Assign Classes</a>
+            <a href="{{ url_for('departments') }}" class="btn btn-secondary">Departments</a>
+            <a href="{{ url_for('courses') }}" class="btn btn-secondary">Courses</a>
+            <a href="{{ url_for('admin_assignments_overview') }}" class="btn btn-secondary">Assignments Log</a>
+            <a href="{{ url_for('admin_marks_overview') }}" class="btn btn-secondary">Marks Overview</a>
+            <a href="{{ url_for('attendance') }}" class="btn btn-dark">Attendance</a>
+        </div>
+    </div>
+</section>
+
+<!-- Recent Registrations & Attendance Overview -->
+<section class="dashboard-grid">
+    <div class="card">
+        <div class="card-header">
+            <h3>Recent Student Registrations</h3>
+            <a href="{{ url_for('students') }}" class="btn btn-sm btn-secondary">View All</a>
+        </div>
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Full Name</th>
+                        <th>Department</th>
+                        <th>Semester</th>
+                        <th>Enrolled</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if recent_students %}
+                        {% for student in recent_students %}
+                            <tr>
+                                <td>#{{ student.student_id }}</td>
+                                <td><strong>{{ student.full_name }}</strong></td>
+                                <td><span class="badge badge-sage">{{ student.department_code }}</span></td>
+                                <td>Sem {{ student.semester }}</td>
+                                <td>{{ student.enrollment_date }}</td>
+                            </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="5" class="empty-state">No students registered yet.</td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h3>Attendance Overview</h3>
+            <a href="{{ url_for('attendance') }}" class="btn btn-sm btn-secondary">Open Module</a>
+        </div>
+        <div class="card-body">
+            <div class="attendance-metrics">
+                <div class="metric-box">
+                    <span>Present</span>
+                    <strong>{{ attendance_summary.present }}</strong>
+                </div>
+                <div class="metric-box">
+                    <span>Late</span>
+                    <strong>{{ attendance_summary.late }}</strong>
+                </div>
+                <div class="metric-box">
+                    <span>Attendance Rate</span>
+                    <strong>{{ attendance_summary.rate }}%</strong>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Course</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if recent_attendance %}
+                            {% for item in recent_attendance %}
+                                <tr>
+                                    <td>{{ item.student_name }}</td>
+                                    <td>{{ item.course_code }}</td>
+                                    <td>{{ item.attendance_date }}</td>
+                                    <td>
+                                        <span class="badge {{ 'badge-sage' if item.status == 'Present' else ('badge-late' if item.status == 'Late' else 'badge-dark') }}">
+                                            {{ item.status }}
+                                        </span>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="4" class="empty-state">No attendance records yet.</td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

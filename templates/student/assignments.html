@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}Assignments | Student Portal{% endblock %}
+{% block page_title %}My Assignments{% endblock %}
+
+{% block content %}
+<section class="stats-grid" aria-label="Assignment Status Counts">
+    <div class="stat-card">
+        <div class="stat-info">
+            <span>Total</span>
+            <h3>{{ counts.total }}</h3>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-info">
+            <span>Pending</span>
+            <h3>{{ counts.pending }}</h3>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-info">
+            <span>Submitted / Graded</span>
+            <h3>{{ counts.submitted }} / {{ counts.graded }}</h3>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-info">
+            <span>Missed</span>
+            <h3>{{ counts.missed }}</h3>
+        </div>
+    </div>
+</section>
+
+<section class="card">
+    <div class="card-header">
+        <h3>Course Assignments ({{ assignments|length }})</h3>
+    </div>
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Course</th>
+                    <th>Assignment</th>
+                    <th>Teacher</th>
+                    <th>Due Date</th>
+                    <th>Status</th>
+                    <th>Marks</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if assignments %}
+                    {% for a in assignments %}
+                        <tr>
+                            <td><span class="badge badge-sage">{{ a.course_code }}</span></td>
+                            <td>
+                                <strong>{{ a.title }}</strong>
+                                {% if a.feedback %}
+                                    <div class="text-muted mt-1">Feedback: {{ a.feedback[:70] }}{% if a.feedback|length > 70 %}...{% endif %}</div>
+                                {% endif %}
+                            </td>
+                            <td>{{ a.teacher_name }}</td>
+                            <td>{{ a.due_date.strftime('%Y-%m-%d %H:%M') if a.due_date else '-' }}</td>
+                            <td>
+                                <span class="badge {{ 'badge-solid-sage' if a.display_status == 'Graded' else ('badge-dark' if a.display_status == 'Missed' else ('badge-late' if a.display_status == 'Late' else ('badge-sage' if a.display_status == 'Submitted' else 'badge-outline'))) }}">
+                                    {{ a.display_status }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if a.obtained_marks is not none %}
+                                    <strong>{{ a.obtained_marks }} / {{ a.max_marks }}</strong>
+                                {% else %}
+                                    <span class="text-muted">- / {{ a.max_marks }}</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{{ url_for('student.assignment_detail', assignment_id=a.assignment_id) }}" class="btn btn-sm btn-primary">
+                                    {{ 'View Result' if a.display_status == 'Graded' else ('Update' if a.submission_id else 'Submit') }}
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr><td colspan="7" class="empty-state">No assignments posted for your courses yet.</td></tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

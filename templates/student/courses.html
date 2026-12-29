@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}My Courses | Student Portal{% endblock %}
+{% block page_title %}My Enrolled Courses{% endblock %}
+
+{% block content %}
+<section class="card">
+    <div class="card-header">
+        <h3>Enrolled Subjects ({{ courses|length }})</h3>
+    </div>
+    <div class="card-body">
+        {% if courses %}
+            <div class="cards-grid" style="margin-bottom:0;">
+                {% for c in courses %}
+                    <article class="course-card">
+                        <div class="course-card-head">
+                            <div>
+                                <span class="badge badge-sage">{{ c.course_code }}</span>
+                                <h4 class="mt-1">{{ c.course_name }}</h4>
+                            </div>
+                            <span class="badge badge-outline">Sec {{ c.section }}</span>
+                        </div>
+                        <div class="course-meta">
+                            <span><strong>Department:</strong> {{ c.department_name }}</span>
+                            <span><strong>Instructor(s):</strong> {{ c.teachers or 'TBA' }}</span>
+                            <span><strong>Credits:</strong> {{ c.credit_hours }}</span>
+                            <span><strong>Assignments:</strong> {{ c.assignment_count }}</span>
+                        </div>
+                        <div>
+                            <div style="display:flex;justify-content:space-between;font-size:0.82rem;">
+                                <span>Attendance Rate</span>
+                                <strong>{{ c.att_rate }}% ({{ c.att_present }}/{{ c.att_total }})</strong>
+                            </div>
+                            <div class="progress-track mt-1">
+                                <div class="progress-fill" style="width: {{ c.att_rate }}%;"></div>
+                            </div>
+                        </div>
+                        <div class="course-card-actions">
+                            <a href="{{ url_for('student.assignments') }}" class="btn btn-sm btn-primary">Assignments</a>
+                            <a href="{{ url_for('student.attendance') }}" class="btn btn-sm btn-secondary">Attendance</a>
+                            <a href="{{ url_for('student.marks') }}" class="btn btn-sm btn-secondary">Marks</a>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="empty-state">You are not enrolled in any courses yet. Please contact the administrator.</p>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

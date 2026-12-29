@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block title %}Add Student | University Management System{% endblock %}
+{% block page_title %}Add New Student{% endblock %}
+
+{% block content %}
+<div class="toolbar">
+    <a href="{{ url_for('students') }}" class="btn btn-secondary">&larr; Back to Students</a>
+</div>
+
+<section class="card">
+    <div class="card-header">
+        <h3>Student Registration Form</h3>
+    </div>
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('add_student') }}" class="needs-validation">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="full_name">Full Name</label>
+                    <input
+                        type="text"
+                        id="full_name"
+                        name="full_name"
+                        class="form-control"
+                        value="{{ form_data.full_name }}"
+                        placeholder="e.g. Ayesha Noor"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        class="form-control"
+                        value="{{ form_data.email }}"
+                        placeholder="e.g. ayesha.noor@university.edu"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">Phone Number</label>
+                    <input
+                        type="text"
+                        id="phone"
+                        name="phone"
+                        class="form-control"
+                        value="{{ form_data.phone }}"
+                        placeholder="e.g. 0300-1234567"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="department_id">Department</label>
+                    <select id="department_id" name="department_id" class="form-control" required>
+                        <option value="">-- Select Department --</option>
+                        {% for dept in departments %}
+                            <option value="{{ dept.department_id }}" {% if dept.department_id|string == form_data.department_id|string %}selected{% endif %}>
+                                {{ dept.department_name }} ({{ dept.department_code }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="semester">Semester (1 - 12)</label>
+                    <input
+                        type="number"
+                        id="semester"
+                        name="semester"
+                        class="form-control"
+                        min="1"
+                        max="12"
+                        value="{{ form_data.semester }}"
+                        placeholder="e.g. 1"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="enrollment_date">Enrollment Date</label>
+                    <input
+                        type="date"
+                        id="enrollment_date"
+                        name="enrollment_date"
+                        class="form-control"
+                        value="{{ form_data.enrollment_date }}"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Portal Login Password</label>
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        class="form-control"
+                        minlength="6"
+                        placeholder="Leave blank for default: student123"
+                    >
+                    <span class="form-hint">If left blank, defaults to <strong>student123</strong>.</span>
+                </div>
+
+                <div class="form-group" style="justify-content: center;">
+                    <input type="hidden" name="auto_enroll" value="0">
+                    <label class="checkbox-row">
+                        <input type="checkbox" name="auto_enroll" value="1" checked>
+                        <span>Auto-enroll in all courses of this department</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Save Student</button>
+                <a href="{{ url_for('students') }}" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}
